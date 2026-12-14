@@ -1,5 +1,16 @@
 import { exportVariable, getInput, run, setOutput } from "../lib/actions.mjs";
+import { githubOrigin } from "../lib/github.mjs";
 import { api, exchangeToken, projectName } from "../lib/urnerys.mjs";
+
+/* The API rejects empty strings, so empty values count as not set. */
+export function buildOrigin() {
+  const github = githubOrigin();
+  return {
+    commit: getInput("commit") || github.commit,
+    branch: getInput("branch") || process.env.URNERYS_BRANCH || github.branch || undefined,
+    changeRequest: getInput("change-request") || process.env.URNERYS_CHANGE_REQUEST || github.changeRequest || undefined,
+  };
+}
 
 export async function main() {
   const { GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT } = process.env;
@@ -9,11 +20,10 @@ export async function main() {
 
   const id = `github-run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}`;
   const project = encodeURIComponent(getInput("project") || projectName());
-  const commit = getInput("commit") || process.env.GITHUB_SHA;
 
   await api("POST", `/projects/${project}/builds`, {
     token: await exchangeToken(),
-    json: { id, build: { origin: commit ? { commit } : undefined } },
+    json: { id, build: { origin: buildOrigin() } },
   });
 
   setOutput("build", id);

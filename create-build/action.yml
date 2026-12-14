@@ -6,7 +6,13 @@ inputs:
     description: Name of the project. Defaults to the name of the repository.
     required: false
   commit:
-    description: The commit the build was made from. Defaults to the commit of the workflow run.
+    description: The commit the build was made from. Defaults to the commit of the workflow run, or to the deployed commit in a repository_dispatch workflow that Vercel triggers.
+    required: false
+  branch:
+    description: Branch the build belongs to, without a refs/heads/ prefix. Defaults to the URNERYS_BRANCH environment variable, then the branch of the workflow run (the head branch of a pull request), or the deployed branch in a repository_dispatch workflow that Vercel triggers.
+    required: false
+  change-request:
+    description: Pull request or other change the build belongs to, e.g. 42. Urnerys carries approvals over from earlier builds of the same change request, or of the same branch when there is none. Defaults to the URNERYS_CHANGE_REQUEST environment variable, then the pull request of the workflow run.
     required: false
   host:
     description: Hostname of the Urnerys instance, without scheme. Falls back to the URNERYS_HOST environment variable.
